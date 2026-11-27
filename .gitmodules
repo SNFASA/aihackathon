@@ -1,0 +1,3 @@
+[submodule "hardware/esp-mosaico-vibe"]
+	path = hardware/esp-mosaico-vibe
+	url = https://github.com/esp-mosaico/esp-mosaico-vibe.git

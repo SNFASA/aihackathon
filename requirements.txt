@@ -1,0 +1,7 @@
+# Python 3.12 recommended (3.14 may lack wheels for some deps)
+# Setup:  uv venv --python 3.12 .venv  &&  uv pip install -r requirements.txt
+agora-agents==2.15.0
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-dotenv==1.2.4
+httpx==0.29.0

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agora voice agent – test client</title>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+<style>
+  :root { color-scheme: light dark; --accent: #099dfd; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  button { font: inherit; padding: .6rem 1.2rem; border-radius: .5rem; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.secondary { background: #666; }
+  textarea { width: 100%; min-height: 6rem; font: inherit; box-sizing: border-box; }
+  #log { font-family: ui-monospace, monospace; font-size: .85rem; white-space: pre-wrap; background: #8881; padding: 1rem; border-radius: .5rem; min-height: 6rem; }
+  .row { display: flex; gap: .5rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+  <h1>Voice agent test client</h1>
+  <p>Starts an Agora agent through the Python backend, then joins the same channel with your mic.</p>
+  <label for="prompt">System prompt (optional, otherwise <code>prompts/agent.md</code>)</label>
+  <textarea id="prompt" placeholder="Leave empty to use prompts/agent.md"></textarea>
+  <div class="row">
+    <button id="start">Start talking</button>
+    <button id="stop" class="secondary" disabled>Stop</button>
+  </div>
+  <div id="log"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (m) => { $("log").textContent += `[${new Date().toLocaleTimeString()}] ${m}\n`; };
+let client, micTrack, agentId;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  try {
+    const prompt = $("prompt").value.trim() || null;
+    log("Starting agent…");
+    const s = await api("/agent/start", { prompt });
+    agentId = s.agent_id;
+    log(`Agent ${agentId} in channel ${s.channel}`);
+
+    client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+    client.on("user-published", async (user, mediaType) => {
+      await client.subscribe(user, mediaType);
+      if (mediaType === "audio") { user.audioTrack.play(); log(`Agent audio playing (uid ${user.uid})`); }
+    });
+    client.on("user-left", (user) => log(`uid ${user.uid} left`));
+    await client.join(s.app_id, s.channel, s.user_token, s.user_uid);
+    micTrack = await AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true });
+    await client.publish([micTrack]);
+    log("Mic live: say something.");
+    $("stop").disabled = false;
+  } catch (e) {
+    log("Error: " + e.message);
+    $("start").disabled = false;
+  }
+};
+
+$("stop").onclick = async () => {
+  $("stop").disabled = true;
+  try {
+    if (agentId) await api(`/agent/${agentId}/stop`);
+    micTrack?.close();
+    await client?.leave();
+    log("Stopped.");
+  } catch (e) { log("Error: " + e.message); }
+  agentId = null;
+  $("start").disabled = false;
+};
+</script>
+</body>
+</html>
