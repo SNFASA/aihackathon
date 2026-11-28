@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShopCheck Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#0f141a; --panel:#18202a; --text:#e8edf2; --muted:#93a1b0; --line:#2a3542;
+          --licence:#4ea8ff; --hygiene:#3ccf91; --signboard:#f5b342; --critical:#ff5252; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); }
+  h1 { font-size:1.25rem; margin:0; } .muted { color:var(--muted); font-size:.85rem; }
+  main { padding:16px 24px; display:grid; gap:16px; grid-template-columns: repeat(12, 1fr); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .panel h2 { font-size:.95rem; margin:0 0 12px; color:var(--muted); font-weight:600; }
+  .kpis { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:12px; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi b { display:block; font-size:1.8rem; } .kpi span { color:var(--muted); font-size:.85rem; }
+  .kpi.crit b { color:var(--critical); }
+  .w8 { grid-column: span 8; } .w4 { grid-column: span 4; } .w6 { grid-column: span 6; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  a { color:var(--licence); }
+  .sev { padding:1px 8px; border-radius:10px; font-size:.75rem; text-transform:uppercase; background:#333; }
+  .sev.critical { background:var(--critical); color:#fff; }
+  #banner { display:none; grid-column:1/-1; background:var(--critical); color:#fff; border-radius:12px; padding:14px 18px; font-weight:600;
+            animation: pulse 1s ease-in-out 6; }
+  #banner button { float:right; background:#fff2; color:#fff; border:0; border-radius:6px; padding:4px 10px; cursor:pointer; font:inherit; }
+  @keyframes pulse { 50% { opacity:.6; } }
+  .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--hygiene); margin-right:6px; }
+  @media (max-width: 900px) { .w8, .w4, .w6 { grid-column: 1 / -1; } main, header { padding:12px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ShopCheck · Inspection dashboard</h1><div class="muted">City council shop inspections: licences, hygiene, signboards</div></div>
+  <div class="muted"><span class="live"></span><span id="updated">connecting…</span></div>
+</header>
+<main>
+  <div id="banner"><button onclick="this.parentElement.style.display='none'">Dismiss</button><span id="bannerText"></span></div>
+  <section class="kpis" id="kpis"></section>
+  <section class="panel w8"><h2>Findings per week, by area (last 8 weeks)</h2><canvas id="trend" height="110"></canvas></section>
+  <section class="panel w4"><h2>Findings by area</h2><canvas id="areas" height="220"></canvas></section>
+  <section class="panel w6"><h2>Recurring issues (same shop, same area, 2+ inspections)</h2><table id="recurring"></table></section>
+  <section class="panel w6"><h2>Critical alerts</h2><table id="alerts"></table></section>
+  <section class="panel" style="grid-column:1/-1"><h2>Recent inspections</h2><table id="recent"></table></section>
+</main>
+<script>
+const C = { licence: "#4ea8ff", hygiene: "#3ccf91", signboard: "#f5b342" };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const t = (iso) => iso ? new Date(iso).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "in progress";
+Chart.defaults.color = "#93a1b0"; Chart.defaults.borderColor = "#2a3542";
+let trendChart, areaChart, seenAlerts = null;
+
+function beep() {
+  try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.4); } catch {}
+}
+
+function render(s) {
+  const k = s.kpis;
+  document.getElementById("kpis").innerHTML = [
+    ["Inspections", k.inspections], ["Active now", k.active], ["Findings", k.findings],
+    ["Critical", k.critical, "crit"], ["Photo-linked", k.photo_linked_pct + "%"], ["Shops", k.shops],
+  ].map(([l, v, c]) => `<div class="kpi ${c || ""}"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  const labels = s.trend.weeks.map((w) => new Date(w).toLocaleDateString([], { day: "2-digit", month: "short" }));
+  const ds = Object.entries(s.trend.series).map(([a, d]) => ({ label: a, data: d, backgroundColor: C[a], borderRadius: 4 }));
+  if (!trendChart) trendChart = new Chart(document.getElementById("trend"), { type: "bar", data: { labels, datasets: ds },
+    options: { animation: false, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
+  else { trendChart.data.labels = labels; trendChart.data.datasets.forEach((d, i) => d.data = ds[i].data); trendChart.update(); }
+
+  const aL = Object.keys(s.by_area), aD = Object.values(s.by_area);
+  if (!areaChart) areaChart = new Chart(document.getElementById("areas"), { type: "doughnut",
+    data: { labels: aL, datasets: [{ data: aD, backgroundColor: aL.map((a) => C[a]), borderWidth: 0 }] }, options: { animation: false } });
+  else { areaChart.data.datasets[0].data = aD; areaChart.update(); }
+
+  document.getElementById("recurring").innerHTML = "<tr><th>Shop</th><th>Area</th><th>Inspections</th><th>Last seen</th></tr>" +
+    (s.recurring.map((r) => `<tr><td>${esc(r.shop_name)}</td><td>${esc(r.area)}</td><td>${r.inspections}</td><td>${t(r.last_seen)}</td></tr>`).join("")
+     || "<tr><td colspan=4 class=muted>None yet</td></tr>");
+
+  document.getElementById("alerts").innerHTML = "<tr><th>When</th><th>Shop</th><th>Finding</th></tr>" +
+    (s.alerts.map((a) => `<tr><td>${t(a.created_at)}</td><td><a href="/report/${a.inspection_id}" target="_blank">${esc(a.shop_name)}</a></td><td>${esc(a.area)}: ${esc(a.note)}</td></tr>`).join("")
+     || "<tr><td colspan=3 class=muted>No critical findings</td></tr>");
+
+  document.getElementById("recent").innerHTML = "<tr><th>Started</th><th>Shop</th><th>Findings</th><th>Critical</th><th>Status</th><th></th></tr>" +
+    s.recent.map((r) => `<tr><td>${t(r.started_at)}</td><td>${esc(r.shop_name)}</td><td>${r.findings}</td>
+      <td>${r.critical ? `<span class="sev critical">${r.critical}</span>` : 0}</td><td>${r.ended_at ? "done" : "<b>live</b>"}</td>
+      <td><a href="/report/${r.id}" target="_blank">report</a></td></tr>`).join("");
+
+  // critical alert: banner + beep for any critical finding that appears after the page loaded
+  const ids = s.alerts.map((a) => a.inspection_id + ":" + a.id);
+  if (seenAlerts) {
+    const fresh = s.alerts.filter((a) => !seenAlerts.has(a.inspection_id + ":" + a.id));
+    if (fresh.length) {
+      const a = fresh[0];
+      document.getElementById("bannerText").textContent = `CRITICAL: ${a.shop_name} · ${a.area}: ${a.note}`;
+      const b = document.getElementById("banner"); b.style.display = "block"; b.style.animation = "none"; b.offsetHeight; b.style.animation = "";
+      beep();
+    }
+  }
+  seenAlerts = new Set(ids);
+  document.getElementById("updated").textContent = "live · updated " + new Date().toLocaleTimeString();
+}
+
+async function tick() {
+  try { const r = await fetch("/api/stats"); if (r.ok) render(await r.json()); }
+  catch { document.getElementById("updated").textContent = "offline, retrying…"; }
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

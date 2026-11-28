@@ -4,6 +4,9 @@
 - Event: Agora × Espressif Physical AI Hackathon Malaysia. **Build window is about 3.5h** (11:00–15:30, lunch 12–1).
 - Judging: Round 1 = 2-min demo video + README + architecture overview + Agora explanation. **Code is not run.**
   Weights: Physical AI & technical 25%, Agora integration 15%, functionality 15%, innovation 15%, impact 15%, demo 15%.
+- **Track (locked): Best Human-AI Experience.** Problem: help city council officers capture evidence and record
+  findings while inspecting a shop (licences, hygiene, signboards). Each finding must be linked to its photo.
+  Today they write reports hours later from memory and phone photos.
 - Hardware: ESP-Mosaico (ESP32-S31, 480×480 round touchscreen, mic/speaker (ES8311), IMU, vibration motor,
   camera module, interaction module: LEDs, touch pads, PIR, IR, light sensor). Kits exist **only at the event**.
 

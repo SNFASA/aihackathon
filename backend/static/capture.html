@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShopCheck Capture</title>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+<style>
+  :root { --accent:#099dfd; --bg:#f4f6f9; --panel:#fff; --text:#16202a; --muted:#6b7785; --line:#e1e6ec; --crit:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:#0f141a; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; } header a { color:#8fd0ff; font-size:.9rem; }
+  main { max-width:980px; margin:0 auto; padding:16px; display:grid; gap:16px; grid-template-columns: 1fr 1fr; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .full { grid-column:1/-1; }
+  h2 { font-size:1rem; margin:0 0 10px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin:8px 0 2px; }
+  input, select, textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
+  textarea { min-height:3.2rem; resize:vertical; }
+  button { font:inherit; padding:9px 14px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#5c6773; } button.danger { background:var(--crit); }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  video, .snap { width:100%; border-radius:8px; background:#000; aspect-ratio:4/3; object-fit:cover; display:block; }
+  .card { border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:10px; padding:10px; margin:10px 0; }
+  .card.critical { border-left-color:var(--crit); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .saved { display:grid; grid-template-columns:96px 1fr; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .saved img, .saved .noimg { width:96px; height:72px; object-fit:cover; border-radius:6px; background:#eee; display:grid; place-items:center; color:#999; font-size:.75rem; }
+  .sev { font-size:.7rem; text-transform:uppercase; padding:1px 7px; border-radius:9px; background:#e8eef5; }
+  .sev.critical { background:var(--crit); color:#fff; } .sev.high { background:#ffd9cc; }
+  #status { font-size:.85rem; color:#cfe8ff; }
+  #log { font-family:ui-monospace, monospace; font-size:.75rem; color:var(--muted); white-space:pre-wrap; max-height:8rem; overflow:auto; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  @media (max-width: 760px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ShopCheck · Officer capture</h1>
+  <span id="status">Not started</span>
+  <a href="/dashboard" target="_blank">Open dashboard ↗</a>
+</header>
+<main>
+  <section class="panel" id="setup">
+    <h2>1 · Start inspection</h2>
+    <label for="shop">Shop name</label><input id="shop" placeholder="e.g. Restoran Seri Maju" />
+    <div class="grid2">
+      <div><label for="lic">Licence no.</label><input id="lic" placeholder="optional" /></div>
+      <div><label for="officer">Officer</label><input id="officer" placeholder="optional" /></div>
+    </div>
+    <div class="row">
+      <button id="start">Start inspection + voice</button>
+      <button id="end" class="danger" disabled>End inspection → report</button>
+    </div>
+    <p class="muted">Speak each observation. The assistant reads back a draft; it appears on the right for you to check, photograph and save.</p>
+    <div id="log"></div>
+  </section>
+
+  <section class="panel">
+    <h2>2 · Camera</h2>
+    <video id="video" autoplay playsinline muted></video>
+    <div class="row">
+      <button id="camOn" class="secondary">Turn on camera</button>
+      <label class="muted" style="margin:0">or photo file: <input id="file" type="file" accept="image/*" capture="environment" style="width:auto" /></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3 · Drafts to confirm</h2>
+    <div id="drafts"><p class="muted">Drafts from the voice assistant appear here.</p></div>
+    <div class="row"><button id="manual" class="secondary" disabled>+ Add finding manually</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>4 · Saved findings (each linked to its photo)</h2>
+    <div id="saved"><p class="muted">Nothing saved yet.</p></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const log = (m) => { $("log").textContent = `[${new Date().toLocaleTimeString()}] ${m}\n` + $("log").textContent; };
+const setStatus = (m) => $("status").textContent = m;
+let insp = null, agentId = null, rtc = null, mic = null, stream = null, pollTimer = null;
+const handled = new Set();   // draft turns already saved or dismissed
+
+async function api(path, body, method = "POST") {
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+
+// ---------- camera ----------
+$("camOn").onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: 1280, height: 960 }, audio: false });
+    $("video").srcObject = stream; $("camOn").disabled = true; log("Camera on");
+  } catch (e) { log("Camera error: " + e.message); }
+};
+
+async function getPhotoBlob() {
+  const f = $("file").files[0];
+  if (f) { $("file").value = ""; return f; }
+  if (!stream) return null;
+  const v = $("video"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
+  return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+}
+
+// ---------- inspection + voice ----------
+$("start").onclick = async () => {
+  const shop = $("shop").value.trim();
+  if (!shop) { $("shop").focus(); return; }
+  $("start").disabled = true;
+  try {
+    insp = await api("/api/inspections", { shop_name: shop, licence_no: $("lic").value, officer: $("officer").value });
+    log(`Inspection ${insp.id} started`); setStatus(`Inspecting ${shop}`);
+    $("end").disabled = false; $("manual").disabled = false;
+  } catch (e) { log("Error: " + e.message); $("start").disabled = false; return; }
+  try {
+    const s = await api("/agent/start", {});
+    agentId = s.agent_id; log(`Voice agent ${agentId} joined channel ${s.channel}`);
+    rtc = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+    rtc.on("user-published", async (user, type) => { await rtc.subscribe(user, type); if (type === "audio") user.audioTrack.play(); });
+    await rtc.join(s.app_id, s.channel, s.user_token, s.user_uid);
+    mic = await AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true });
+    await rtc.publish([mic]);
+    setStatus(`Inspecting ${shop} · voice live`);
+    pollTimer = setInterval(pollDrafts, 2000);
+  } catch (e) { log("Voice unavailable (" + e.message + "). You can still add findings manually."); }
+};
+
+async function pollDrafts() {
+  if (!agentId) return;
+  try {
+    const drafts = await api(`/agent/${agentId}/drafts`, null, "GET");
+    // a corrected draft for the same observation replaces the older unsaved one: show only the latest unsaved draft per note start
+    for (const d of drafts) if (!handled.has(d.turn) && !document.querySelector(`[data-turn="${d.turn}"]`)) addCard(d);
+  } catch (e) { /* agent may be mid-turn; ignore */ }
+}
+
+function addCard(d) {
+  const box = $("drafts"); if (box.querySelector("p.muted")) box.innerHTML = "";
+  // only keep the newest voice draft visible: older unsaved voice drafts are usually superseded by a correction
+  if (d.turn !== undefined) box.querySelectorAll(".card[data-turn]").forEach((c) => { handled.add(+c.dataset.turn); c.remove(); });
+  const el = document.createElement("div");
+  el.className = "card" + (d.severity === "critical" ? " critical" : "");
+  if (d.turn !== undefined) el.dataset.turn = d.turn;
+  el.innerHTML = `
+    <div class="grid2">
+      <div><label>Area</label><select class="area">${["licence", "hygiene", "signboard"].map((a) => `<option ${a === d.area ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+      <div><label>Severity (officer's rating)</label><select class="severity">${["low", "medium", "high", "critical"].map((s) => `<option ${s === d.severity ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    </div>
+    <label>Observation</label><textarea class="note">${esc(d.note || "")}</textarea>
+    <div class="row"><button class="save">📷 Confirm, photo &amp; save</button><button class="secondary skip">Dismiss</button>
+      <span class="muted">${d.turn !== undefined ? "from voice draft" : "manual"}</span></div>`;
+  el.querySelector(".severity").onchange = (ev) => el.classList.toggle("critical", ev.target.value === "critical");
+  el.querySelector(".skip").onclick = () => { if (d.turn !== undefined) handled.add(d.turn); el.remove(); };
+  el.querySelector(".save").onclick = () => saveCard(el, d);
+  box.prepend(el);
+}
+
+async function saveCard(el, d) {
+  const btn = el.querySelector(".save"); btn.disabled = true;
+  const finding = { area: el.querySelector(".area").value, severity: el.querySelector(".severity").value,
+                    note: el.querySelector(".note").value.trim(), source: d.turn !== undefined ? "voice" : "manual" };
+  if (!finding.note) { btn.disabled = false; el.querySelector(".note").focus(); return; }
+  try {
+    const photo = await getPhotoBlob();
+    const saved = await api(`/api/inspections/${insp.id}/findings`, finding);
+    let photoUrl = null;
+    if (photo) {
+      const r = await fetch(`/api/inspections/${insp.id}/photo?finding_id=${saved.id}`, { method: "POST", headers: { "Content-Type": photo.type || "image/jpeg" }, body: photo });
+      if (r.ok) photoUrl = (await r.json()).photo; else log("Photo upload failed: " + r.statusText);
+    } else log(`Finding #${saved.id} saved without a photo (turn on the camera or choose a file)`);
+    if (d.turn !== undefined) handled.add(d.turn);
+    el.remove(); addSaved(saved, photoUrl);
+    log(`Finding #${saved.id} saved${photoUrl ? " and linked to its photo" : ""}`);
+    if (agentId) {
+      const msg = finding.severity === "critical"
+        ? `Finding ${saved.id} saved${photoUrl ? " with its photo" : ""}. It is marked critical and has been flagged on the supervisor dashboard.`
+        : `Finding ${saved.id} saved${photoUrl ? " with its photo" : ""}.`;
+      api(`/agent/${agentId}/say`, { text: msg }).catch(() => {});
+    }
+  } catch (e) { log("Save failed: " + e.message); btn.disabled = false; }
+}
+
+function addSaved(f, photo) {
+  const box = $("saved"); if (box.querySelector("p.muted")) box.innerHTML = "";
+  const el = document.createElement("div"); el.className = "saved";
+  el.innerHTML = `${photo ? `<img src="${esc(photo)}" alt="">` : `<div class="noimg">no photo</div>`}
+    <div><b>#${f.id} ${esc(f.area)}</b> <span class="sev ${esc(f.severity)}">${esc(f.severity)}</span><div>${esc(f.note)}</div></div>`;
+  box.prepend(el);
+}
+
+$("manual").onclick = () => addCard({ area: "hygiene", severity: "medium", note: "" });
+
+$("end").onclick = async () => {
+  $("end").disabled = true;
+  clearInterval(pollTimer);
+  try { if (agentId) await api(`/agent/${agentId}/stop`); } catch (e) { log("Stop agent: " + e.message); }
+  try { mic?.close(); await rtc?.leave(); } catch {}
+  await api(`/api/inspections/${insp.id}/end`);
+  setStatus("Inspection ended"); log("Report ready");
+  window.open(`/report/${insp.id}`, "_blank");
+  agentId = null; insp = null; $("start").disabled = false; $("manual").disabled = true;
+};
+</script>
+</body>
+</html>

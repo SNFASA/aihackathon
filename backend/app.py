@@ -21,7 +21,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
@@ -46,7 +47,13 @@ AREA = getattr(Area, os.getenv("AGORA_AREA", "AP").upper(), Area.AP)
 PROMPT_FILE = ROOT / "prompts" / "agent.md"
 AGENT_UID = "1001"
 
-app = FastAPI(title="Hackathon Agora backend")
+from backend import inspections  # noqa: E402
+from backend.report import render_report  # noqa: E402
+
+app = FastAPI(title="ShopCheck inspection backend")
+app.include_router(inspections.router)
+app.mount("/photos", StaticFiles(directory=inspections.PHOTO_DIR), name="photos")
+STATIC = ROOT / "backend" / "static"
 _sessions: dict[str, object] = {}  # agent_id -> AgentSession (in-memory; fine for a demo)
 
 
@@ -63,7 +70,7 @@ class StartRequest(BaseModel):
     channel: str | None = None
     user_uid: int | None = None
     prompt: str | None = None
-    greeting: str = "Hi! I'm listening. How can I help?"
+    greeting: str = "Hello. I can help you capture draft notes for this inspection. Tell me what you observed, and I'll prepare a note for you to review."
     language: str = "en-US"
 
 
@@ -147,6 +154,36 @@ def stop(agent_id: str) -> dict:
     return {"ok": True}
 
 
+@app.get("/agent/{agent_id}/drafts")
+def drafts(agent_id: str) -> list[dict]:
+    """Draft notes the agent has read back, parsed into area / severity / observation."""
+    try:
+        h = _get(agent_id).get_history()
+    except HTTPException:
+        raise
+    except Exception as e:  # agent may have timed out on Agora's side
+        raise HTTPException(502, f"History unavailable: {e}") from e
+    contents = [c.dict() if hasattr(c, "dict") else dict(c) for c in (getattr(h, "contents", None) or [])]
+    for c in contents:  # enum -> plain string
+        c["role"] = getattr(c.get("role"), "value", c.get("role"))
+    return inspections.parse_drafts(contents)
+
+
 @app.get("/")
 def index() -> FileResponse:
-    return FileResponse(ROOT / "backend" / "static" / "index.html")
+    return FileResponse(STATIC / "capture.html")
+
+
+@app.get("/test")
+def test_client() -> FileResponse:
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/dashboard")
+def dashboard() -> FileResponse:
+    return FileResponse(STATIC / "dashboard.html")
+
+
+@app.get("/report/{insp_id}", response_class=HTMLResponse)
+def report(insp_id: str) -> str:
+    return render_report(inspections.get_inspection(insp_id))

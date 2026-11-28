@@ -24,3 +24,6 @@ managed_components/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Inspection data (photos, records)
+data/
