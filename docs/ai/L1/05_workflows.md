@@ -108,3 +108,13 @@ Bootstrap behavior:
 - [conversation_lifecycle.md](L2/conversation_lifecycle.md) — Full runtime sequence for bootstrap and teardown tasks.
 - [from_scratch_bootstrap.md](L2/from_scratch_bootstrap.md) — Baseline implementation checklist for recipe consumers.
 - [transcript_pipeline.md](L2/transcript_pipeline.md) — Required checks when editing transcript flow.
+
+## Workflow: Walk Through the ShopCheck Demo
+
+1. Start the local Docker Compose stack and sign in to an existing officer account.
+2. Run `docker compose exec app pnpm demo:seed -- <username>` for the same account.
+3. Open the active synthetic visit, edit/review its draft, add a non-sensitive sample image if demonstrating actual upload, confirm every finding, and complete the inspection.
+4. Open its report and use Print / Save PDF.
+5. Open the already-completed synthetic visit to show a report with linked, clearly watermarked illustrations.
+
+The seed command is local-only, repeatable, non-destructive, and never creates or changes credentials. Do not present its synthetic notes or illustrations as an actual inspection.

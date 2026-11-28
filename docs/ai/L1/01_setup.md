@@ -114,3 +114,7 @@ Local development uses docker compose up --build from the project root. It runs 
 
 Copy env.local.example to .env.local only on a fresh clone. Never commit .env.local. The OpenAI key is server-only.
 
+
+### Synthetic Demo Records
+
+For the complete local workflow, run `docker compose exec app pnpm demo:seed -- <existing-username>`. The command needs an existing account, seeds one active and one completed visit, and uses only synthetic watermarked illustrations. It is available only when `SHOPCHECK_LOCAL_DEMO_ENABLED=true` outside production. See the README A-to-Z walkthrough.

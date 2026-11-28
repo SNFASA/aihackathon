@@ -232,3 +232,10 @@ The generator and tester live in the [AgoraIO-Community/ai-devkit](https://githu
 - PostgreSQL stores inspection metadata. It does not store image bytes; future evidence storage must use private object storage and explicit evidence IDs.
 - Keep TODO.md's current tree readable and synchronized with files that actually exist.
 
+
+## Local Synthetic Demo Data
+
+- `pnpm demo:seed -- <existing-username>` seeds one active and one completed synthetic inspection for that existing account in the local Docker stack.
+- The seeder is blocked in production and unless `SHOPCHECK_LOCAL_DEMO_ENABLED=true` is set. It upserts stable demo IDs, never deletes data, and leaves officer edits intact on rerun.
+- Sample SVG evidence is explicitly watermarked as synthetic; never describe it as real inspection evidence.
+- Use the A-to-Z walkthrough in `README.md` to review a draft, add a real test image if desired, confirm notes, complete a visit, and print the report.
