@@ -20,7 +20,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "auth:create-user": "tsx scripts/create-user.ts",
-    "auth:reset-password": "tsx scripts/reset-password.ts"
+    "auth:reset-password": "tsx scripts/reset-password.ts",
+    "demo:seed": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.39",

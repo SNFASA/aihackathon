@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">Demo preparation counter illustration</title><desc id="desc">A clearly synthetic illustration for the ShopCheck demo, not a real inspection photo.</desc>
+  <rect width="800" height="500" fill="#edf2ee"/><rect y="0" width="800" height="300" fill="#dce8e0"/><rect y="300" width="800" height="200" fill="#bac8bd"/>
+  <rect x="90" y="255" width="620" height="115" rx="12" fill="#8b735b"/><rect x="110" y="230" width="580" height="38" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="6"/>
+  <rect x="192" y="160" width="170" height="60" rx="22" fill="#dbeafe" stroke="#2563eb" stroke-width="7"/><rect x="435" y="160" width="170" height="60" rx="22" fill="#fef3c7" stroke="#d97706" stroke-width="7"/>
+  <path d="M230 184h95M473 184h95" stroke="#64748b" stroke-width="8" stroke-linecap="round"/><circle cx="275" cy="142" r="9" fill="#22c55e"/><circle cx="520" cy="142" r="9" fill="#22c55e"/>
+  <rect x="0" y="0" width="800" height="58" fill="#0f172a"/><text x="32" y="39" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">DEMO EVIDENCE · PREPARATION AREA</text>
+  <rect x="0" y="442" width="800" height="58" fill="#0f172a"/><text x="32" y="479" fill="#67e8f9" font-family="Arial,sans-serif" font-size="21" font-weight="700">SYNTHETIC ILLUSTRATION · NOT A REAL INSPECTION PHOTO</text>
+</svg>

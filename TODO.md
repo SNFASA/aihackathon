@@ -12,6 +12,7 @@ Generic working categories: License, Hygiene, Signboard, Other.
 - [x] Authenticated report with linked photos and browser Print / Save PDF.
 - [x] Fixed-purpose AI caption / visible-text API; no verdict.
 - [x] CLI account creation with hidden password prompt.
+- [x] Local-only, idempotent synthetic demo seeder for active and completed visit flows.
 
 ## Remaining
 - [ ] Agora transcript to editable finding draft.
@@ -28,18 +29,15 @@ aihackathon/
 ├── app/
 │   ├── api/
 │   │   ├── ai/
-│   │   │   └── evidence-caption/
-│   │   │       └── route.ts
+│   │   │   └── evidence-caption/route.ts
 │   │   ├── auth/
 │   │   │   ├── login/route.ts
 │   │   │   ├── logout/route.ts
 │   │   │   └── session/route.ts
-│   │   ├── evidence/
-│   │   │   └── [id]/route.ts
-│   │   ├── findings/
-│   │   │   └── [id]/
-│   │   │       ├── route.ts
-│   │   │       └── confirm/route.ts
+│   │   ├── evidence/[id]/route.ts
+│   │   ├── findings/[id]/
+│   │   │   ├── route.ts
+│   │   │   └── confirm/route.ts
 │   │   └── inspections/
 │   │       ├── route.ts
 │   │       └── [id]/
@@ -47,28 +45,27 @@ aihackathon/
 │   │           ├── findings/route.ts
 │   │           ├── evidence/route.ts
 │   │           └── finalize/route.ts
-│   ├── inspections/
-│   │   └── [id]/
-│   │       ├── page.tsx
-│   │       └── report/page.tsx
+│   ├── inspections/[id]/
+│   │   ├── page.tsx
+│   │   └── report/page.tsx
 │   ├── login/page.tsx
 │   ├── voice-demo/page.tsx
 │   └── page.tsx
-├── components/
-│   └── shopcheck/
-│       ├── InspectionDashboard.tsx
-│       ├── InspectionWorkspace.tsx
-│       └── PrintReport.tsx
-├── lib/
-│   ├── auth.ts
-│   ├── object-storage.ts
-│   ├── password.ts
-│   └── prisma.ts
+├── components/shopcheck/
+│   ├── InspectionDashboard.tsx
+│   ├── InspectionWorkspace.tsx
+│   └── PrintReport.tsx
+├── public/demo-evidence/
+│   ├── cleaning-log.svg
+│   ├── hygiene.svg
+│   ├── license.svg
+│   └── signboard.svg
+├── scripts/
+│   ├── create-user.ts
+│   └── seed-demo.ts
 ├── prisma/
 │   ├── migrations/
 │   └── schema.prisma
-├── scripts/
-│   └── create-user.ts
 ├── compose.yaml
 ├── Dockerfile
 ├── FRD.md

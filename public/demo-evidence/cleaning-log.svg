@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">Demo cleaning log illustration</title><desc id="desc">A clearly synthetic illustration for the ShopCheck demo, not a real inspection photo.</desc>
+  <rect width="800" height="500" fill="#e9edf4"/><rect x="175" y="48" width="450" height="390" rx="18" fill="#fff" stroke="#64748b" stroke-width="8"/>
+  <rect x="215" y="90" width="370" height="54" rx="8" fill="#0e7490"/><text x="400" y="127" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="700">SAMPLE CLEANING LOG</text>
+  <path d="M230 190h340M230 245h340M230 300h340M230 355h340" stroke="#cbd5e1" stroke-width="8"/><path d="M250 181l12 12 23-28M250 236l12 12 23-28M250 291l12 12 23-28" fill="none" stroke="#0891b2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="0" y="0" width="800" height="58" fill="#0f172a"/><text x="32" y="39" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">DEMO EVIDENCE · OTHER RECORD</text>
+  <rect x="0" y="442" width="800" height="58" fill="#0f172a"/><text x="32" y="479" fill="#67e8f9" font-family="Arial,sans-serif" font-size="21" font-weight="700">SYNTHETIC ILLUSTRATION · NOT A REAL INSPECTION PHOTO</text>
+</svg>

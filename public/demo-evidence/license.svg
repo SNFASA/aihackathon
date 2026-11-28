@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">Demo licence display illustration</title><desc id="desc">A clearly synthetic illustration for the ShopCheck demo, not a real inspection photo.</desc>
+  <rect width="800" height="500" fill="#e8eef3"/><rect y="0" width="800" height="305" fill="#d9e5ee"/><rect y="305" width="800" height="195" fill="#b8c6d1"/>
+  <rect x="90" y="70" width="620" height="360" rx="18" fill="#f8fafc" stroke="#64748b" stroke-width="8"/><rect x="268" y="117" width="264" height="236" rx="12" fill="#fff" stroke="#0e7490" stroke-width="8"/>
+  <path d="M310 175h180M310 208h145M310 240h165M310 284h118" stroke="#94a3b8" stroke-width="13" stroke-linecap="round"/><circle cx="400" cy="145" r="17" fill="#06b6d4"/>
+  <rect x="0" y="0" width="800" height="58" fill="#0f172a"/><text x="32" y="39" fill="#fff" font-family="Arial,sans-serif" font-size="25" font-weight="700">DEMO EVIDENCE · LICENCE DISPLAY</text>
+  <rect x="0" y="442" width="800" height="58" fill="#0f172a"/><text x="32" y="479" fill="#67e8f9" font-family="Arial,sans-serif" font-size="21" font-weight="700">SYNTHETIC ILLUSTRATION · NOT A REAL INSPECTION PHOTO</text>
+</svg>
