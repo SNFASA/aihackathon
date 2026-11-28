@@ -1,6 +1,6 @@
-﻿# ShopCheck Copilot — Design
+# ShopCheck Copilot — Design
 
-**Status:** Proposed interaction and visual direction.
+**Status:** Officer dashboard, inspection workspace, and print-ready report implemented as a local pilot UI. English-only; generic categories are License, Hygiene, Signboard, and Other.
 
 ## Goal
 
@@ -8,11 +8,11 @@ Help officers capture observations and evidence quickly and know what was saved.
 
 ## Information architecture
 
-1. Setup: shop, location, date, checklist.
-2. Live inspection: category/checklist, voice, camera, recent findings.
-3. Finding review: transcript/draft, category, photo, edit/confirm/discard.
+1. Sign in and create a visit with shop and location.
+2. Inspection: generic category, factual note, photo, recent findings.
+3. Finding review: draft text, category, photo, edit and confirm.
 4. Summary: findings, evidence, timestamps, unresolved drafts.
-5. Report: final review and export/share.
+5. Report: final review and browser print-to-PDF.
 
 ## Mobile screen sketch
 

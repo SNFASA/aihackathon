@@ -1,6 +1,6 @@
-﻿# ShopCheck Copilot — FRD
+# ShopCheck Copilot — FRD
 
-**Status:** Hackathon proposal. **User:** City council shop inspector. **Goal:** Capture inspection evidence and findings during a visit, with each finding linked to its photo.
+**Status:** Local officer workflow implemented; transcript and device integrations remain planned. **Language:** English. **Working generic categories:** License, Hygiene, Signboard, Other. **User:** City council shop inspector. **Goal:** Capture inspection evidence and findings during a visit, with each finding linked to its photo.
 
 ## Problem and principles
 
@@ -18,7 +18,7 @@ Inspector starts visit, selects shop/date and category, speaks, takes a photo, r
 | FR-02 | Voice observation | Must | Speech becomes editable text or explicit error |
 | FR-03 | Evidence linkage | Must | Photo attaches to correct finding and persists after reload |
 | FR-04 | Officer confirmation | Must | AI output stays draft until confirmed |
-| FR-05 | Categories | Must | Select/edit license, hygiene, signboard, other |
+| FR-05 | Categories | Must | Select License, Hygiene, Signboard, or Other |
 | FR-06 | Manual fallback | Must | Note/photo flow works without voice AI |
 | FR-07 | Contextual review | Must | Text, category, time, and photo are shown together |
 | FR-08 | Report | Must | Visit details and confirmed findings/evidence included |
@@ -30,7 +30,7 @@ Inspector starts visit, selects shop/date and category, speaks, takes a photo, r
 
 ## Quality and scope
 
-Show save failure and preserve recoverable drafts. Provide immediate capture/upload feedback, large outdoor-readable controls, and non-voice access. Real deployment needs authentication, per-inspection authorization, audit, and retention/deletion policy. Preserve raw transcript, edited text, and confirmed text separately.
+Show save failure and preserve recoverable drafts. Provide immediate capture/upload feedback, large outdoor-readable controls, and non-voice access. Real deployment needs hardened authentication, per-inspection authorization, audit, and retention/deletion policy. Preserve raw transcript, edited text, and confirmed text separately.
 
 Out of scope: legal/compliance verdicts, face recognition, replacing official policy, multi-agency case management, unverified MyBot/Mosaico compatibility.
 
