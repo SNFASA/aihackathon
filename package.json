@@ -18,10 +18,13 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "auth:create-user": "tsx scripts/create-user.ts",
+    "auth:reset-password": "tsx scripts/reset-password.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.39",
+    "@aws-sdk/client-s3": "^3.1178.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@radix-ui/react-dropdown-menu": "^2.1.4",

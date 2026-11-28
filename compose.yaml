@@ -18,6 +18,26 @@ services:
       timeout: 3s
       retries: 20
 
+  minio:
+    # SILO is a maintained MinIO-compatible S3 server; upstream MinIO CE images were withdrawn.
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-shopcheck}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-shopcheck_local_dev_password}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - shopcheck_minio_data:/data
+    healthcheck:
+      test: ["CMD", "silo", "healthcheck", "ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
   app:
     build:
       context: .
@@ -30,8 +50,12 @@ services:
       HOSTNAME: 0.0.0.0
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-shopcheck}:${POSTGRES_PASSWORD:-shopcheck_dev}@db:5432/${POSTGRES_DB:-shopcheck}?schema=public
-      OPENAI_EVIDENCE_ENABLED: "true"
       SHOPCHECK_LOCAL_DEMO_ENABLED: "true"
+      SHOPCHECK_S3_ENDPOINT: http://minio:9000
+      SHOPCHECK_S3_REGION: us-east-1
+      SHOPCHECK_S3_BUCKET: shopcheck-evidence
+      SHOPCHECK_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-shopcheck}
+      SHOPCHECK_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-shopcheck_local_dev_password}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
@@ -41,10 +65,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      minio:
+        condition: service_healthy
     command: ["sh", "-c", "pnpm install --frozen-lockfile && pnpm db:generate && pnpm db:deploy && pnpm dev --hostname 0.0.0.0"]
 
 volumes:
   shopcheck_postgres_data:
+  shopcheck_minio_data:
   shopcheck_node_modules:
   shopcheck_next_cache:
-

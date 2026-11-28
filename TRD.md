@@ -1,6 +1,6 @@
-﻿# ShopCheck Copilot — TRD
+# ShopCheck Copilot — TRD
 
-**Status:** Proposed target, not implemented. Current repository is an Agora Next.js voice quickstart.
+**Status:** Local pilot implemented with database-backed officer flow. **Pending:** Agora transcript persistence, Mosaico integration, and production hardening.
 
 ## Baseline and architecture
 
@@ -8,13 +8,13 @@ Repo uses Next.js App Router, React/TypeScript, Agora RTC/RTM, managed Conversat
 
 Target: phone/PWA uses RTC audio with Agora Conversational AI and RTM for transcript/state. Next.js APIs handle identity, inspections, findings, and evidence metadata. Relational DB stores records; private object storage holds images. Optional vision runs server-side. Optional hardware uses a verified bridge. Agora is transport, not durable storage.
 
-Inspection, evidence, auth, checklist, and report features do not yet exist.
+The local pilot includes auth, generic category findings, private photo storage, and report screens.
 
 ## Interfaces/data
 
 Proposed routes: POST /api/inspections; GET /api/inspections/:id; POST /api/inspections/:id/evidence; POST /api/inspections/:id/findings; PATCH /api/findings/:id; POST /api/findings/:id/confirm; POST /api/inspections/:id/finalize. Mutations require authentication, authorization, validation, and size limits.
 
-Entities: Inspection (shop, location, visit time, status, creator); Finding (inspection, category, raw transcript, draft/confirmed text, status, author and timestamps); Evidence (inspection/finding refs, private object key, MIME, size, checksum and times); AuditEvent (actor, action, entity, time). Use explicit foreign keys for evidence links and private objects with short-lived authorized URLs. Supabase Postgres/Storage is a candidate, not selected.
+Entities: Inspection (shop, location, visit time, status, creator); Finding (inspection, category, raw transcript, draft/confirmed text, status, author and timestamps); Evidence (inspection/finding refs, private object key, MIME, size, checksum and times); AuditEvent (actor, action, entity, time). Evidence links use explicit finding IDs. Photo bytes are served from private MinIO through authenticated API routes.
 
 ## Agora/device contract
 
@@ -36,9 +36,9 @@ Agent unavailable → manual path. Transcript missing → type. Upload/save fail
 
 ## Delivery and acceptance
 
-1. Checklist UI with mock data.
-2. Authenticated persistence, private photos, confirmation, report.
-3. Agora transcript-to-draft integration.
+1. Agora transcript-to-draft integration.
+2. Mosaico voice/camera bridge verification.
+3. Approved checklist, retention, account management, and production security hardening.
 4. Optional vision suggestions.
 5. Separate Mosaico and MyBot compatibility spikes.
 6. Security/retention/audit hardening.
