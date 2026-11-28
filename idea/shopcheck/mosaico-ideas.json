@@ -1,0 +1,27 @@
+{
+  "schema": "mosaico-ideas/project-release/1",
+  "project": {
+    "title": "ShopCheck",
+    "content_type": "software",
+    "category_id": 30,
+    "boards": [],
+    "tags": ["inspection", "city-council", "hackathon", "agora", "productivity"],
+    "external_links": [
+      {"label": "Source code", "url": "https://github.com/SNFASA/aihackathon/tree/Rahman", "platform": "github"}
+    ]
+  },
+  "firmware": "build/shopcheck-system-update.irisfw",
+  "website": {
+    "readme": "README.md",
+    "covers": ["images/cover.png", "images/1-capture.png", "images/3-critical.png"],
+    "resources": ["images/2-recorded.png", "images/4-counters.png"],
+    "attachments": []
+  },
+  "device": {
+    "default_locale": "en",
+    "presentations": {
+      "zh-CN": {"name": "ShopCheck", "description": "Record shop inspection findings by area and severity. Critical findings are flagged in red.", "font": "components/app_hello/ui/fonts/DejaVuSans.ttf", "icon": "images/icon.png"},
+      "en": {"name": "ShopCheck", "description": "Record shop inspection findings by area and severity. Critical findings are flagged in red.", "font": "components/app_hello/ui/fonts/DejaVuSans.ttf", "icon": "images/icon.png"}
+    }
+  }
+}
