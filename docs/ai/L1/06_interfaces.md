@@ -99,3 +99,25 @@ From `types/conversation.ts` (high-use):
 
 - [conversation_lifecycle.md](L2/conversation_lifecycle.md) — How route contracts are used in sequence.
 - [transcript_pipeline.md](L2/transcript_pipeline.md) — Event-level contract mapping.
+
+
+## ShopCheck API Contracts
+
+### POST /api/inspections
+
+Local demo only. Accepts shopName (required, 1-160 chars), and optional shopReference/location strings. Returns a created inspection. The route is disabled in production and is not authenticated.
+
+### GET /api/inspections
+
+Local demo only. Returns up to 50 recent inspections with finding/evidence counts. Disabled in production.
+
+### POST /api/ai/evidence-caption
+
+Local development only. Requires same-origin JSON with exactly imageBase64 and mimeType. Accepts JPEG, PNG, or WebP, maximum decoded image size 4 MB. Returns task=evidence_caption_and_visible_text, requiresOfficerConfirmation=true, and a result object with caption, visibleText, uncertainty. The model and prompt are server-fixed; no caller prompt/model is accepted.
+
+Environment additions: OPENAI_API_KEY is server-only; OPENAI_EVIDENCE_ENABLED must be true and NODE_ENV must not be production. SHOPCHECK_LOCAL_DEMO_ENABLED must be true and NODE_ENV must not be production for inspection create/list. Compose sets these flags only in the local dev service.
+
+### PostgreSQL
+
+DATABASE_URL is supplied to the app container by Compose and uses hostname db. Prisma schema is in prisma/schema.prisma; committed SQL migrations are in prisma/migrations. Evidence records contain object keys only; image bytes are not stored in PostgreSQL.
+

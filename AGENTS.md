@@ -220,3 +220,15 @@ Before finishing a change:
 | fix docs        | Close findings from a docs review or test run                |
 
 The generator and tester live in the [AgoraIO-Community/ai-devkit](https://github.com/AgoraIO-Community/ai-devkit) skill set. See the [progressive disclosure standard](https://github.com/AgoraIO-Community/ai-devkit/blob/main/docs/progressive-disclosure-standard.md) for the full specification.
+
+
+## ShopCheck baseline additions
+
+- The Docker Compose stack is for local development only. It binds ports to localhost, persists PostgreSQL in a named volume, and starts the app after the database health check.
+- Use Prisma 7 with the PostgreSQL adapter. Change the schema in prisma/schema.prisma, create migrations with pnpm db:migrate, and deploy committed migrations with pnpm db:deploy.
+- The direct OpenAI key is OPENAI_API_KEY and is used only by app/api/ai/evidence-caption/route.ts for the fixed image caption / visible-text task. Never use it for free-form chat, classify compliance, or accept a caller-supplied prompt/model. Keep it server-side and do not print it.
+- That image route is development-only, request-limited, same-origin, input-size/MIME/signature checked, uses structured output, and must remain disabled in production until authentication and durable rate limiting exist.
+- The local inspections route is also development-only and unauthenticated; use synthetic data only until auth/authorization is implemented.
+- PostgreSQL stores inspection metadata. It does not store image bytes; future evidence storage must use private object storage and explicit evidence IDs.
+- Keep TODO.md's current tree readable and synchronized with files that actually exist.
+

@@ -94,3 +94,15 @@ Re-audit security docs when any of these change:
 
 - [conversation_lifecycle.md](L2/conversation_lifecycle.md) — Token issuance and renewal sequence details.
 - [transcript_pipeline.md](L2/transcript_pipeline.md) — RTM event surfaces and error propagation boundaries.
+
+
+## ShopCheck API Guardrails
+
+- OPENAI_API_KEY is server-only and consumed only by the fixed-purpose image caption/visible-text route. Never expose it in client bundles, logs, responses, or device firmware.
+- The endpoint rejects caller-supplied task instructions, model IDs, arbitrary URLs, unknown body fields, oversized requests, unsupported MIME types, and invalid image signatures. It applies a local process request cap, checks same-origin, disables itself in production, and requests structured output with store=false.
+- Its output is descriptive only; officer confirmation is mandatory, and no compliance verdict is returned.
+- Local inspection endpoints are unauthenticated but disabled in production. Use synthetic data only until authentication and per-record authorization are added.
+- Compose binds ports to 127.0.0.1 for local development. Do not expose it to a LAN/Internet without authentication and rate limiting.
+- PostgreSQL stores metadata, not image bytes. Use private object storage and short-lived authorized access when evidence upload is implemented.
+- The fixed model/prompt is a scope control, not a complete security boundary. Validate returned data and keep the endpoint isolated from production.
+

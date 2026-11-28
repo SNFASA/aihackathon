@@ -1,8 +1,12 @@
-import { streamText } from 'ai';
-import { createOpenAI } from '@ai-sdk/openai';
-import { createChatCompletionsHandler } from '@/lib/chat-completions';
+import { NextResponse } from "next/server";
 
-export const POST = createChatCompletionsHandler({
-  createOpenAIClient: createOpenAI,
-  streamTextImpl: streamText,
-});
+export async function POST() {
+  return NextResponse.json(
+    {
+      error:
+        "The generic chat proxy is disabled. Use the fixed-purpose evidence caption endpoint.",
+    },
+    { status: 404 },
+  );
+}
+

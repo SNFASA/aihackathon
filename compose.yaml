@@ -1,0 +1,50 @@
+name: shopcheck
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-shopcheck}
+      POSTGRES_USER: ${POSTGRES_USER:-shopcheck}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shopcheck_dev}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - shopcheck_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopcheck -d shopcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: development
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-shopcheck}:${POSTGRES_PASSWORD:-shopcheck_dev}@db:5432/${POSTGRES_DB:-shopcheck}?schema=public
+      OPENAI_EVIDENCE_ENABLED: "true"
+      SHOPCHECK_LOCAL_DEMO_ENABLED: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+      - shopcheck_node_modules:/app/node_modules
+      - shopcheck_next_cache:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "pnpm install --frozen-lockfile && pnpm db:generate && pnpm db:deploy && pnpm dev --hostname 0.0.0.0"]
+
+volumes:
+  shopcheck_postgres_data:
+  shopcheck_node_modules:
+  shopcheck_next_cache:
+

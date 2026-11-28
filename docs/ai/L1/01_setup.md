@@ -106,3 +106,11 @@ When setup docs/config change:
 
 - [conversation_lifecycle.md](L2/conversation_lifecycle.md) — Full start/join/teardown sequence.
 - [transcript_pipeline.md](L2/transcript_pipeline.md) — RTM transcript/event pipeline internals.
+
+
+## ShopCheck Docker Stack
+
+Local development uses docker compose up --build from the project root. It runs Next.js plus PostgreSQL, waits on the database health check, applies committed Prisma migrations, and then starts Next.js. App and database ports bind to localhost. The named database volume survives docker compose down; docker compose down -v deletes it.
+
+Copy env.local.example to .env.local only on a fresh clone. Never commit .env.local. The OpenAI key is server-only.
+

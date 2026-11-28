@@ -1,4 +1,4 @@
-﻿# ShopCheck Copilot
+# ShopCheck Copilot
 
 A voice-first inspection assistant proposal for city council officers. It captures shop findings during a visit and links each finding to its photo.
 
@@ -69,3 +69,35 @@ For a team-shared Claude Code install, add --scope project to the install comman
 
 Reference: [Official Agora Skills install guide](https://docs.agora.io/en/introduction/agora-skills).
 
+
+
+## Local Docker development
+
+This repository has a production Dockerfile plus a Compose development target. Docker Desktop (or another Docker Engine with the Compose plugin) must be running.
+
+1. On a fresh clone only, copy env.local.example to .env.local and fill in the Agora values. Keep the file private. The local OpenAI key is already stored in this repo's ignored .env.local.
+2. From the repository root, start the app and PostgreSQL:
+
+~~~bash
+docker compose up --build
+~~~
+
+Open http://localhost:3000. PostgreSQL is available to the host at localhost:55432; the app uses the Compose service name db. The database persists in the shopcheck_postgres_data volume.
+
+Stop the services with docker compose down. To delete the local database and start fresh, run docker compose down -v; this permanently removes the named database volume.
+
+Useful local database commands:
+
+~~~bash
+docker compose exec app pnpm db:generate
+docker compose exec app pnpm db:migrate
+docker compose exec app pnpm db:studio
+~~~
+
+## OpenAI task boundary
+
+The server-side route POST /api/ai/evidence-caption accepts only imageBase64 and mimeType. It is fixed to photo captioning and visible sign-text extraction; callers cannot choose a model, prompt, URL, or other task. Inputs are limited to valid JPEG/PNG/WebP images up to 4 MB. Output is structured and must be confirmed by an officer. The endpoint is enabled only in local development and only when Compose sets OPENAI_EVIDENCE_ENABLED=true. It does not decide compliance or store image bytes in PostgreSQL.
+
+The key is read only from server-side OPENAI_API_KEY. Do not add a NEXT_PUBLIC_ prefix or pass it to ESP-Mosaico/browser code. Image bytes are sent to the OpenAI Responses API with store=false. Add authentication and durable rate limiting before exposing this route outside local development.
+
+The inspection API currently supports local demo create/list requests; it has no authentication and is disabled in production. Use only synthetic demo data until identity and authorization are implemented.

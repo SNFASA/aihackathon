@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum InspectionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum FindingCategory {
+  LICENSE
+  HYGIENE
+  SIGNBOARD
+  OTHER
+}
+
+enum FindingStatus {
+  DRAFT
+  CONFIRMED
+}
+
+model Inspection {
+  id            String           @id @default(cuid())
+  shopName      String
+  shopReference String?
+  location      String?
+  visitAt       DateTime         @default(now()) @db.Timestamptz(3)
+  status        InspectionStatus @default(IN_PROGRESS)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime         @updatedAt @db.Timestamptz(3)
+  findings      Finding[]
+  evidence      Evidence[]
+
+  @@index([visitAt])
+}
+
+model Finding {
+  id             String          @id @default(cuid())
+  inspectionId   String
+  category       FindingCategory @default(OTHER)
+  rawTranscript  String?
+  draftText      String
+  confirmedText  String?
+  status         FindingStatus   @default(DRAFT)
+  capturedAt     DateTime        @default(now()) @db.Timestamptz(3)
+  confirmedAt    DateTime?       @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  inspection     Inspection      @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  evidence       Evidence[]
+
+  @@index([inspectionId, capturedAt])
+}
+
+model Evidence {
+  id           String     @id @default(cuid())
+  inspectionId String
+  findingId    String?
+  objectKey    String     @unique
+  mimeType     String
+  byteSize     Int
+  checksum     String?
+  capturedAt   DateTime   @default(now()) @db.Timestamptz(3)
+  uploadedAt   DateTime   @default(now()) @db.Timestamptz(3)
+  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  finding      Finding?   @relation(fields: [findingId], references: [id], onDelete: SetNull)
+
+  @@index([inspectionId, capturedAt])
+  @@index([findingId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entityType, entityId, createdAt])
+}
+

@@ -101,3 +101,13 @@ Agora Cloud
 
 - [conversation_lifecycle.md](L2/conversation_lifecycle.md) — Detailed bootstrapping and teardown timeline.
 - [transcript_pipeline.md](L2/transcript_pipeline.md) — Event mapping, UID remap, in-progress/completed segmentation.
+
+
+## ShopCheck Extensions
+
+- PostgreSQL stores inspection, finding, evidence metadata, and audit records through Prisma 7 and the PostgreSQL driver adapter.
+- Local Compose runs the app and Postgres on an isolated bridge; app traffic uses host db:5432.
+- POST /api/inspections creates/lists local demo inspection metadata only when SHOPCHECK_LOCAL_DEMO_ENABLED is true and NODE_ENV is not production.
+- POST /api/ai/evidence-caption uses the direct OpenAI API for one fixed image-caption/visible-text task. It is dev-only and does not persist image bytes.
+- Evidence images must later use private object storage, with an explicit finding/evidence association.
+

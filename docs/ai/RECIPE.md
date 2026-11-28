@@ -81,3 +81,7 @@ Do not recreate Agora ConvoAI integration from memory. Provider schemas, SDK bui
 3. Run `pnpm run doctor` and `pnpm run dev`.
 4. Validate with `pnpm run verify` before sharing modifications.
 5. Customize agent behavior and UI using the supported surfaces above.
+
+- The direct OpenAI key has one live consumer: the local-only evidence caption / visible-text task. Keep the generic chat proxy disabled.
+- Prisma migrations define the local PostgreSQL inspection metadata schema; Compose is development-only.
+
